@@ -118,7 +118,7 @@
         transition:border-color .35s var(--ease),background .35s var(--ease),color .35s var(--ease)}
   .next:hover{border-color:var(--line);background:rgba(255,255,255,.42)}
   .next svg{width:10px;height:10px;animation:float 2.4s ease-in-out infinite;transition:transform .4s var(--ease)}
-  .next.is-last svg{transform:rotate(180deg)}
+  .next.is-last svg{transform:rotate(180deg);animation:none}
   @keyframes float{0%,100%{transform:translateY(-1px)}50%{transform:translateY(2px)}}
 
   /* ── content ───────────────────────────────────────── */
@@ -141,7 +141,7 @@
   .tags i{font-style:normal;border:1px solid var(--line-2);border-radius:999px;padding:5px 11px;background:rgba(255,255,255,.35)}
 
   .col-l{max-width:min(46ch,48vw)}
-  .s1 .inner{align-items:flex-end;padding-right:clamp(0px,3vw,46px)}
+  .s1 .inner{align-items:flex-end;padding-right:clamp(40px,7vw,104px)}
   .s1 .col{max-width:min(44ch,44vw);text-align:right;display:flex;flex-direction:column;align-items:flex-end}
   .s1 .kicker{flex-direction:row-reverse}
   .s1 .kicker::after{content:"";width:26px;height:1px;background:var(--ink);opacity:.45}
@@ -151,7 +151,7 @@
              font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
   .stats b{font-weight:400;color:var(--ink);letter-spacing:.1em}
 
-  .s2 .inner{justify-content:space-between;gap:clamp(20px,4vh,46px)}
+  .s2 .inner{justify-content:space-between;gap:clamp(20px,4vh,46px);padding-top:clamp(8px,3.4vh,42px)}
   .s2 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;min-width:0}
   .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   .card{pointer-events:auto;text-align:left;border:1px solid var(--line-2);border-radius:14px;padding:18px 18px 16px;
@@ -1004,6 +1004,7 @@ function endDrag(e){
   if(!state.drag.active) return;
   state.drag.active = false;
   canvas.style.cursor = hovered >= 0 ? 'pointer' : 'grab';
+  if(state.mobile) return;
   if(state.drag.moved < 9){
     toNdc(e.clientX, e.clientY);
     ray.setFromCamera(ndc, camera);
@@ -1263,8 +1264,9 @@ function animate(){
   const yf = kf([[0,0],[2.3,0],[2.8,1.24],[3,1.24]], p);
   const sf = kf([[0,1],[2.3,1],[2.8,0.72],[3,0.72]], p);
   const ao = kf([[0,1],[2.3,1],[2.7,0.54],[3,0.54]], p);
-  rig.position.set(state.mobile ? 0 : xf*halfW, state.mobile ? (1.28 - 0.5*clamp(p,0,1)) : yf, 0);
-  rig.scale.setScalar(state.mobile ? 0.54 : sf);
+  const my = kf([[0,1.28],[1,1.95],[2,1.7],[3,1.95]], p);
+  rig.position.set(state.mobile ? 0 : xf*halfW, state.mobile ? my : yf, 0);
+  rig.scale.setScalar(state.mobile ? 0.5 : sf);
 
   /* shards */
   for(let i=0;i<shards.length;i++){
@@ -1332,7 +1334,7 @@ function animate(){
     let a = keys[0], b = keys[keys.length-1];
     for(let k=0;k<keys.length-1;k++){ if(p>=keys[k].p && p<=keys[k+1].p){ a=keys[k]; b=keys[k+1]; break; } }
     const t = smooth((p-a.p)/Math.max(0.0001, b.p-a.p));
-    const o = lerp(a.o,b.o,t), sc = lerp(a.s,b.s,t), yy = lerp(a.y,b.y,t);
+    const o = lerp(a.o,b.o,t) * (state.mobile ? 0 : 1), sc = lerp(a.s,b.s,t), yy = lerp(a.y,b.y,t);
     const hov = (hovered === i) ? 1 : 0;
     const base = (m.scaleMul||1) * sc;
     m.mesh.scale.setScalar(base * (1 + hov*0.07));
