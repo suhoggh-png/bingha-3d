@@ -705,12 +705,12 @@ SHARD_DEFS.forEach((def, i)=>{
   shards.push({
     mesh, base:def.s, mat, baseOp, em,
     keys:[
-      {p:0, pos:home,      s:1,    o:1},
-      {p:1, pos:explode,   s:1.12, o:1},
-      {p:1.55, pos:explode.clone().multiplyScalar(1.06), s:1.12, o:0.92},
-      {p:2, pos:far,       s:1.0,  o:0},
-      {p:2.6, pos:assembled, s:0.85, o:0},
-      {p:3, pos:assembled, s:0.78, o:1}
+      {p:0, pos:home.toArray(),      s:1,    o:1},
+      {p:1, pos:explode.toArray(),   s:1.12, o:1},
+      {p:1.55, pos:explode.clone().multiplyScalar(1.06).toArray(), s:1.12, o:0.92},
+      {p:2, pos:far.toArray(),       s:1.0,  o:0},
+      {p:2.6, pos:assembled.toArray(), s:0.85, o:0},
+      {p:3, pos:assembled.toArray(), s:0.78, o:1}
     ],
     spin:new THREE.Vector3(0.06+Math.random()*0.1, 0.08+Math.random()*0.14, 0.04+Math.random()*0.08),
     ph:Math.random()*6.28
