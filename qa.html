@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>BINGHA QA</title>
+<style>
+  html,body{margin:0;background:#8e99a4;font-family:ui-monospace,Menlo,monospace}
+  .wrap{display:flex;gap:18px;padding:14px;align-items:flex-start}
+  figure{margin:0}
+  figcaption{color:#f2f6f9;font-size:10px;letter-spacing:.18em;padding:0 0 6px}
+  iframe{display:block;border:0;background:#dfe5eb}
+  #d{width:1440px;height:900px}
+  #m{width:390px;height:844px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <figure><figcaption>DESKTOP 1440 × 900</figcaption><iframe id="d" title="desktop"></iframe></figure>
+  <figure><figcaption>MOBILE 390 × 844</figcaption><iframe id="m" title="mobile"></iframe></figure>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const s = q.get('s') || '0';
+  const v = q.get('v') || Date.now();
+  const base = './index.html?v=' + v + '&s=' + s;
+  document.getElementById('d').src = base;
+  document.getElementById('m').src = base;
+</script>
+</body>
+</html>
