@@ -1100,13 +1100,13 @@ function frame() {
   shellGroup.rotation.x = numKf(p, [0, 0.26, 0, 0]);
 
   innerGroup.rotation.y = -clockT * 0.09 - dragRot * 0.5;
-  innerGroup.position.y = numKf(p, [0, -0.15, 0, 0]);
-  innerGroup.scale.setScalar(numKf(p, [0.99, 0.92, 1, 1]));
+  innerGroup.position.y = numKf(p, [0, -0.25, 0, 0]);
+  innerGroup.scale.setScalar(numKf(p, [0.99, 0.62, 1, 1]));
 
   // 코어: 02 씬에서 커지고 밝아짐
-  const coreScale = numKf(p, [0.72, 1.75, 0.7, 1.0]);
+  const coreScale = numKf(p, [0.72, 1.35, 0.7, 1.0]);
   coreMesh.scale.setScalar(coreScale);
-  coreMesh.position.y = numKf(p, [1.85, 2.5, 1.85, 2.1]);
+  coreMesh.position.y = numKf(p, [1.85, 1.45, 1.85, 2.1]);
   coreMesh.rotation.y = clockT * 0.3;
   const pulse = 0.85 + Math.sin(clockT * 1.6) * 0.18;
   const coreOn = numKf(p, [0.55, 1.0, 0.5, 0.8]);
