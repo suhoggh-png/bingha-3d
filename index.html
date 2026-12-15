@@ -140,10 +140,11 @@
     background:rgba(247,250,252,.82);backdrop-filter:blur(26px) saturate(1.1);
     border-left:1px solid rgba(255,255,255,.9);box-shadow:-30px 0 80px -50px rgba(10,20,30,.7);
     padding:calc(var(--pad) + 8px) calc(var(--pad) - 4px) var(--pad);
-    transform:translateX(102%);transition:transform .68s var(--ease);
+    transform:translateX(102%);transition:transform .68s var(--ease),visibility .68s;
+    visibility:hidden;
     display:flex;flex-direction:column;gap:18px;overflow-y:auto;
   }
-  #panel.open{transform:none}
+  #panel.open{transform:none;visibility:visible}
   #panel .p-k{font-family:var(--mono);font-size:9px;letter-spacing:.28em;color:var(--mute);text-transform:uppercase}
   #panel h2{font-family:var(--disp);font-weight:400;font-size:27px;letter-spacing:.01em;margin:0 0 2px;line-height:1.12}
   #panel .p-sub{font-size:11.5px;color:var(--mute);letter-spacing:.02em}
@@ -162,8 +163,8 @@
   /* ── 모달 ────────────────────────────────────────── */
   #modal{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:22px;
          background:rgba(214,223,231,.42);backdrop-filter:blur(10px) saturate(1.05);
-         opacity:0;pointer-events:none;transition:opacity .5s var(--ease)}
-  #modal.open{opacity:1;pointer-events:auto}
+         opacity:0;pointer-events:none;visibility:hidden;transition:opacity .5s var(--ease),visibility .5s var(--ease)}
+  #modal.open{opacity:1;pointer-events:auto;visibility:visible}
   .sheet{position:relative;width:min(520px,100%);background:rgba(252,253,254,.94);border:1px solid #fff;
          border-radius:18px;padding:clamp(26px,3.4vw,40px);box-shadow:0 40px 90px -50px rgba(10,20,30,.85);
          transform:translateY(10px) scale(.99);transition:transform .55s var(--ease)}
@@ -209,7 +210,7 @@
     .tag b{font-size:9.5px}
     #panel{width:100%;border-left:0;border-top:1px solid #fff;height:auto;max-height:78%;top:auto;bottom:0;
            transform:translateY(102%);border-radius:20px 20px 0 0}
-    #panel.open{transform:none}
+    #panel.open{transform:none;visibility:visible}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.001s!important;transition-duration:.2s!important}
@@ -1010,7 +1011,7 @@ const CAPTIONS = [
 
 const CAM = [
   { p: [0.35, 2.0, 8.6], t: [0, 2.25, 0], f: 40 },
-  { p: [3.7, 3.05, 6.5], t: [0, 2.65, 0], f: 36 },
+  { p: [4.6, 3.4, 7.9], t: [0, 2.55, 0], f: 36 },
   { p: [0, 2.35, 9.4], t: [0, 1.5, 0], f: 41 },
   { p: [0, 2.3, 9.8], t: [0, 2.35, 0], f: 40 }
 ];
@@ -1092,20 +1093,20 @@ function frame() {
   shellGroup.rotation.z = Math.sin(clockT * 0.11) * 0.012;
 
   // 껍질 분리
-  shellGroup.position.y = numKf(p, [0, 1.05, 0, 0]);
-  shellGroup.position.x = numKf(p, [0, 0.12, 0, 0]);
-  shellGroup.position.z = numKf(p, [0, -0.4, 0, 0]);
-  shellGroup.scale.setScalar(numKf(p, [1, 0.95, 1, 1]));
-  shellGroup.rotation.x = numKf(p, [0, 0.2, 0, 0]);
+  shellGroup.position.y = numKf(p, [0, 1.55, 0, 0]);
+  shellGroup.position.x = numKf(p, [0, 0.25, 0, 0]);
+  shellGroup.position.z = numKf(p, [0, -0.55, 0, 0]);
+  shellGroup.scale.setScalar(numKf(p, [1, 0.88, 1, 1]));
+  shellGroup.rotation.x = numKf(p, [0, 0.26, 0, 0]);
 
   innerGroup.rotation.y = -clockT * 0.09 - dragRot * 0.5;
-  innerGroup.position.y = numKf(p, [0, -0.16, 0, 0]);
-  innerGroup.scale.setScalar(numKf(p, [0.99, 1.0, 1, 1]));
+  innerGroup.position.y = numKf(p, [0, -0.15, 0, 0]);
+  innerGroup.scale.setScalar(numKf(p, [0.99, 0.92, 1, 1]));
 
   // 코어: 02 씬에서 커지고 밝아짐
-  const coreScale = numKf(p, [0.72, 1.5, 0.7, 1.0]);
+  const coreScale = numKf(p, [0.72, 1.75, 0.7, 1.0]);
   coreMesh.scale.setScalar(coreScale);
-  coreMesh.position.y = numKf(p, [1.85, 2.35, 1.85, 2.1]);
+  coreMesh.position.y = numKf(p, [1.85, 2.5, 1.85, 2.1]);
   coreMesh.rotation.y = clockT * 0.3;
   const pulse = 0.85 + Math.sin(clockT * 1.6) * 0.18;
   const coreOn = numKf(p, [0.55, 1.0, 0.5, 0.8]);
@@ -1114,7 +1115,7 @@ function frame() {
   coreHalo.material.opacity = clamp(coreOn * 0.22, 0, 1);
   coreHalo.position.copy(coreMesh.position);
   coreLight.position.copy(coreMesh.position);
-  coreLight.intensity = coreOn * 9 * pulse;
+  coreLight.intensity = coreOn * 5.5 * pulse;
 
   // 떠다니는 조각
   pebbleGroup.visible = p < 2.4;
@@ -1169,7 +1170,7 @@ function frame() {
   });
 
   // 블룸: 코어가 열릴 때 강해짐
-  bloom.strength += ((0.14 + coreOn * 0.26) - bloom.strength) * (1 - Math.exp(-dt * 2));
+  bloom.strength += ((0.14 + coreOn * 0.18) - bloom.strength) * (1 - Math.exp(-dt * 2));
 
   // 태그 위치
   updateTags();
@@ -1366,8 +1367,8 @@ $('#panelClose').addEventListener('click', closePanel);
 
 /* ── 문의 모달 ────────────────────────────────────── */
 const modal = $('#modal');
-function openModal() { modal.classList.add('open'); }
-function closeModal() { modal.classList.remove('open'); }
+function openModal() { modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); }
+function closeModal() { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); }
 $('#modalClose').addEventListener('click', closeModal);
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 
