@@ -172,7 +172,7 @@
   .card .go s{display:block;width:14px;height:1px;background:currentColor;text-decoration:none;transition:width .4s var(--ease)}
   .card:hover .go s{width:26px}
 
-  .s3 .inner{align-items:center;text-align:center}
+  .s3 .inner{align-items:center;text-align:center;padding-top:7vh}
   .s3 h2{font-size:clamp(2.1rem,4.4vw,4rem)}
   .s3 p.lead{text-align:center;margin-inline:auto}
   .cta{margin-top:38px;display:flex;flex-direction:column;align-items:center;gap:18px;pointer-events:auto}
@@ -523,6 +523,16 @@ const clamp = (v,a,b)=>Math.min(b,Math.max(a,v));
 const lerp = (a,b,t)=>a+(b-a)*t;
 const smooth = t=>{ t = clamp(t,0,1); return t*t*(3-2*t); };
 const damp = (a,b,lambda,dt)=>lerp(a,b,1-Math.exp(-lambda*dt));
+const kf = (pairs, p)=>{ // pairs: [[p,v],...] smooth interpolation
+  if(p <= pairs[0][0]) return pairs[0][1];
+  for(let i=0;i<pairs.length-1;i++){
+    if(p >= pairs[i][0] && p <= pairs[i+1][0]){
+      const t = smooth((p - pairs[i][0]) / Math.max(0.0001, pairs[i+1][0]-pairs[i][0]));
+      return lerp(pairs[i][1], pairs[i+1][1], t);
+    }
+  }
+  return pairs[pairs.length-1][1];
+};
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ─────────────────────────── renderer ─────────────────────────── */
@@ -555,12 +565,12 @@ function buildEnv(){
   const grd = g.createLinearGradient(0,0,0,512);
   grd.addColorStop(0,'#ffffff');
   grd.addColorStop(.26,'#f4f8fc');
-  grd.addColorStop(.42,'#c3d0dd');
-  grd.addColorStop(.50,'#5d6c7c');
-  grd.addColorStop(.57,'#8f9dad');
-  grd.addColorStop(.70,'#4a5766');
-  grd.addColorStop(.86,'#313c49');
-  grd.addColorStop(1,'#202832');
+  grd.addColorStop(.42,'#c8d4e0');
+  grd.addColorStop(.50,'#6c7a89');
+  grd.addColorStop(.57,'#98a5b3');
+  grd.addColorStop(.70,'#5a6673');
+  grd.addColorStop(.86,'#414c58');
+  grd.addColorStop(1,'#333d48');
   g.fillStyle = grd; g.fillRect(0,0,1024,512);
 
   const soft = (x,y,rx,ry,col,a)=>{
@@ -575,7 +585,7 @@ function buildEnv(){
   soft(60, 330, 240, 130, '#7f96ad', .55);
   soft(920, 400, 220, 110, '#2b3743', .7);
   soft(430, 210, 120, 210, '#ffffff', .5);
-  soft(620, 340, 90, 140, '#1d2731', .6);
+  soft(620, 340, 90, 140, '#26313c', .45);
 
   const tex = new THREE.CanvasTexture(c);
   tex.mapping = THREE.EquirectangularReflectionMapping;
@@ -643,10 +653,11 @@ function glowSprite(size, tint){
 }
 
 const coreMesh = new THREE.Mesh(
-  new THREE.IcosahedronGeometry(0.34, 1),
-  new THREE.MeshPhysicalMaterial({color:0xffffff, metalness:0.35, roughness:0.02, envMapIntensity:3.2,
-    emissive:new THREE.Color(0x8fc4ea), emissiveIntensity:0.55, transparent:true, opacity:0.95})
+  new THREE.IcosahedronGeometry(0.32, 0),
+  new THREE.MeshPhysicalMaterial({color:0xffffff, metalness:0.3, roughness:0.02, envMapIntensity:3.2,
+    emissive:new THREE.Color(0x9fc8ea), emissiveIntensity:0.55, transparent:true, opacity:0.95})
 );
+withEdges(coreMesh, 10);
 coreGroup.add(coreMesh);
 const coreGlow = glowSprite(1.8, 0xffffff);
 coreGroup.add(coreGlow);
@@ -682,9 +693,9 @@ SHARD_DEFS.forEach((def, i)=>{
   const home = new THREE.Vector3(Math.cos(a)*rx, Math.sin(a)*ry - 0.02, Math.sin(i*2.13)*0.34);
   const dir = home.clone().normalize();
   const explode = new THREE.Vector3(
-    home.x * 1.85 + (i%2? .25:-.2),
-    home.y * 1.7 + ((i%3)-1)*0.32,
-    (Math.sin(i*1.7)) * 1.5
+    Math.cos((i/N)*Math.PI*2 + 0.35) * (2.0 + (i%3)*0.26),
+    Math.sin(i*2.3) * (1.0 + (i%3)*0.12) + 0.12,
+    Math.sin((i/N)*Math.PI*2 + 0.35) * (1.15 + (i%2)*0.2)
   );
   const far = new THREE.Vector3(home.x*3.2, home.y*2.4 - 6.4, home.z*2);
   const assembled = dir.clone().multiplyScalar(0.62 + (i%4)*0.075).add(new THREE.Vector3(0, Math.sin(i)*0.04, Math.cos(i*1.3)*0.04));
@@ -791,7 +802,7 @@ for(let i=0;i<SNOW;i++){
 snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
 const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({
   size:0.058, map:dotTexture(), transparent:true, opacity:0.5, depthWrite:false,
-  color:0xa8b9ca, sizeAttenuation:true, blending:THREE.NormalBlending
+  color:0x9fb2c6, sizeAttenuation:true, blending:THREE.NormalBlending
 }));
 snow.renderOrder = 3;
 scene.add(snow);
@@ -832,11 +843,11 @@ function resize(){
   const halfW = Math.tan(THREE.MathUtils.degToRad(camera.fov*0.5)) * 8 * camera.aspect;
   state.halfW = halfW;
 
-  const spacing = state.mobile ? Math.min(1.05, halfW*0.42) : halfW*0.665;
-  const mScale = state.mobile ? 0.42 : 0.9;
+  const spacing = state.mobile ? Math.min(1.05, halfW*0.42) : halfW*0.60;
+  const mScale = state.mobile ? 0.42 : 0.8;
   mono.forEach((m, i)=>{
     m.mesh.position.x = (i-1) * spacing;
-    m.baseY = state.mobile ? 1.62 : 0.42;
+    m.baseY = state.mobile ? 1.62 : 0.16;
     m.scaleMul = mScale;
   });
   measure();
@@ -1231,6 +1242,7 @@ function animate(){
   /* pointer smoothing */
   state.ptrS.x = damp(state.ptrS.x, state.ptr.x, 3.2, dt);
   state.ptrS.y = damp(state.ptrS.y, state.ptr.y, 3.2, dt);
+  const cam = sampleCam(p);
 
   /* drag inertia */
   if(!state.drag.active){
@@ -1245,10 +1257,13 @@ function animate(){
   rig.rotation.y = damp(rig.rotation.y, state.tiltY + state.ptrS.x*0.22, 8, dt);
   rig.rotation.x = damp(rig.rotation.x, state.tiltX * 0.55 - state.ptrS.y*0.14, 8, dt);
 
-  rig.scale.setScalar(state.mobile ? 0.54 : 1);
-  const rigY = state.mobile ? (1.28 - 0.5*clamp(p,0,1)) : 0;
-  const rigX = state.mobile ? 0 : lerp(0.62, 0, smooth(clamp(p,0,1)));
-  rig.position.set(rigX, rigY, 0);
+  const halfW = Math.tan(THREE.MathUtils.degToRad(camera.fov*0.5)) * (cam.z * (state.mobile ? 1.34 : 1)) * camera.aspect;
+  const xf = kf([[0,0.30],[1,-0.27],[1.55,0],[3,0]], p);
+  const yf = kf([[0,0],[2.3,0],[2.8,1.22],[3,1.22]], p);
+  const sf = kf([[0,1],[2.3,1],[2.8,0.88],[3,0.88]], p);
+  const ao = kf([[0,1],[2.3,1],[2.7,0.58],[3,0.58]], p);
+  rig.position.set(state.mobile ? 0 : xf*halfW, state.mobile ? (1.28 - 0.5*clamp(p,0,1)) : yf, 0);
+  rig.scale.setScalar(state.mobile ? 0.54 : sf);
 
   /* shards */
   for(let i=0;i<shards.length;i++){
@@ -1256,8 +1271,8 @@ function animate(){
     const k = sampleKeys(s.keys, p);
     s.mesh.position.set(k.pos[0], k.pos[1] + Math.sin(performance.now()*0.0007 + s.ph)*0.035, k.pos[2]);
     s.mesh.scale.setScalar(s.base * k.s);
-    s.mat.opacity = s.baseOp * k.o;
-    s.em.opacity = 0.44 * k.o;
+    s.mat.opacity = s.baseOp * k.o * ao;
+    s.em.opacity = 0.44 * k.o * ao;
     if(!reduced){
       s.mesh.rotation.x += s.spin.x * dt;
       s.mesh.rotation.y += s.spin.y * dt;
@@ -1278,9 +1293,9 @@ function animate(){
   coreGroup.scale.setScalar(cs);
   coreMesh.material.opacity = 0.95*co;
   coreMesh.material.emissiveIntensity = 0.5 + 0.35*Math.sin(performance.now()*0.0012) * (0.5+0.5*co) + 0.4*co;
-  coreGlow.material.opacity = 0.55 * co;
-  coreGlow2.material.opacity = 0.26 * co;
-  wire.material.opacity = 0.42 * co;
+  coreGlow.material.opacity = 0.42 * co * ao;
+  coreGlow2.material.opacity = 0.16 * co * ao;
+  wire.material.opacity = 0.42 * co * ao;
   coreGroup.visible = co > 0.02;
   if(!reduced) coreMesh.rotation.y += dt*0.35;
   coreGlow.scale.setScalar(1.8*cs*(1 + Math.sin(performance.now()*0.0016)*0.05));
@@ -1288,7 +1303,7 @@ function animate(){
 
   /* rings */
   const ringKeys = [
-    {p:0, o:0.45}, {p:1, o:1}, {p:1.6, o:0.2}, {p:2, o:0}, {p:2.6, o:0}, {p:3, o:0.85}
+    {p:0, o:0.45}, {p:1, o:1}, {p:1.6, o:0.2}, {p:2, o:0}, {p:2.6, o:0}, {p:3, o:0.5}
   ];
   let rk = ringKeys[0], rk2 = ringKeys[ringKeys.length-1];
   for(let i=0;i<ringKeys.length-1;i++){ if(p>=ringKeys[i].p && p<=ringKeys[i+1].p){ rk=ringKeys[i]; rk2=ringKeys[i+1]; break; } }
@@ -1348,7 +1363,6 @@ function animate(){
   snow.rotation.x = -state.ptrS.y*0.03;
 
   /* camera */
-  const cam = sampleCam(p);
   const zoom = state.mobile ? 1.34 : 1;
   const px = state.ptrS.x * 0.22;
   const py = state.ptrS.y * 0.14;
@@ -1375,13 +1389,17 @@ function animate(){
 /* ─────────────────────────── boot ─────────────────────────── */
 window.__BINGHA.inspect = function(){
   const proj = v => { const q = v.clone().project(camera); return [Math.round((q.x*0.5+0.5)*innerWidth), Math.round((-q.y*0.5+0.5)*innerHeight)]; };
+  let gpu = 'n/a';
+  try{ const gl = renderer.getContext(); const ext = gl.getExtension('WEBGL_debug_renderer_info'); if(ext) gpu = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL); }catch(e){}
   return {
-    p:+state.p.toFixed(3), rigScale:rig.scale.x, rigChildren:rig.children.length,
+    gpu,
+    p:+state.p.toFixed(3), rigScale:+rig.scale.x.toFixed(2), rigPos:[rig.position.x, rig.position.y].map(n=>+n.toFixed(2)),
     cam:[camera.position.x, camera.position.y, camera.position.z].map(n=>+n.toFixed(2)),
     calls:renderer.info.render.calls, tris:renderer.info.render.triangles,
     shards:shards.map((s,i)=>({i, vis:s.mesh.visible, op:+s.mat.opacity.toFixed(2),
       pos:[s.mesh.position.x, s.mesh.position.y, s.mesh.position.z].map(n=>+n.toFixed(2)),
       sc:+s.mesh.scale.x.toFixed(2), scr:proj(s.mesh.position)})),
+    mono:mono.map(m=>({vis:m.mesh.visible, y:+m.mesh.position.y.toFixed(2), x:+m.mesh.position.x.toFixed(2), scr:proj(m.mesh.position)})),
     camProj:proj(new THREE.Vector3(0,0,0))
   };
 };
