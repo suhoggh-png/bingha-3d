@@ -6,7 +6,8 @@
 <style>
   html,body{margin:0;background:#8e99a4;font-family:ui-monospace,Menlo,monospace}
   .wrap{display:flex;gap:18px;padding:14px;align-items:flex-start}
-  figure{margin:0}
+  figure{margin:0;display:none}
+  figure.on{display:block}
   figcaption{color:#f2f6f9;font-size:10px;letter-spacing:.18em;padding:0 0 6px}
   iframe{display:block;border:0;background:#dfe5eb}
   #d{width:1440px;height:900px}
@@ -15,16 +16,16 @@
 </head>
 <body>
 <div class="wrap">
-  <figure><figcaption>DESKTOP 1440 × 900</figcaption><iframe id="d" title="desktop"></iframe></figure>
-  <figure><figcaption>MOBILE 390 × 844</figcaption><iframe id="m" title="mobile"></iframe></figure>
+  <figure id="fd"><figcaption>DESKTOP 1440 × 900</figcaption><iframe id="d" title="desktop"></iframe></figure>
+  <figure id="fm"><figcaption>MOBILE 390 × 844</figcaption><iframe id="m" title="mobile"></iframe></figure>
 </div>
 <script>
   const q = new URLSearchParams(location.search);
   const s = q.get('s') || '0';
+  const c = q.get('c') || 'd';           // d = desktop, m = mobile
   const v = q.get('v') || Date.now();
-  const base = './index.html?v=' + v + '&s=' + s;
-  document.getElementById('d').src = base;
-  document.getElementById('m').src = base;
+  document.getElementById(c === 'm' ? 'fm' : 'fd').classList.add('on');
+  document.getElementById(c === 'm' ? 'm' : 'd').src = './index.html?v=' + v + '&s=' + s;
 </script>
 </body>
 </html>

@@ -860,7 +860,7 @@ innerMesh.scale.set(1, 0.9, 1);
 innerGroup.add(innerMesh);
 
 // 내부 결정 코어
-const coreGeo = makeBlob({ r: 0.5, w: 96, h: 72, seed: 12.1, amp: 0.2, freq: 2.2, detail: 0.07, ridge: 0.02, spike: 0.3 });
+const coreGeo = makeBlob({ r: 0.5, w: 96, h: 72, seed: 12.1, amp: 0.14, freq: 1.1, detail: 0.004, ridge: 0.01, smoothIters: 4 });
 const coreMat = iceMaterial({ color: '#e6f6ff', attenuationDistance: 1.2, bump: 0.02, attenuation: '#a9dcff' });
 coreMat.transmission = 0.68;
 coreMat.thickness = 1.1;
