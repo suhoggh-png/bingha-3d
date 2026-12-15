@@ -11,7 +11,7 @@ const s = q.get('s') || '0';
 const v = q.get('v') || '1';
 const f = document.createElement('iframe');
 f.width = w; f.height = h;
-f.src = '../index.html?s=' + s + '&v=' + v;
+f.src = 'index.html?s=' + s + '&v=' + v;
 document.getElementById('box').appendChild(f);
 document.title = 'QA ' + w + 'x' + h + ' s=' + s;
 </script>
