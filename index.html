@@ -222,7 +222,7 @@
 <div id="vignette"></div>
 <div id="grain"></div>
 
-<div id="tags" aria-hidden="true"></div>
+<div id="tags" aria-hidden="true" role="presentation"></div>
 
 <div id="hud">
   <header class="hud-tl">
@@ -292,7 +292,7 @@
   </div>
 </div>
 
-<div class="toast" id="toast">복사했습니다</div>
+<div class="toast" id="toast" aria-live="polite">복사했습니다</div>
 
 <div id="boot">
   <div class="b-word">BINGHA</div>
@@ -862,8 +862,8 @@ innerGroup.add(innerMesh);
 // 내부 결정 코어
 const coreGeo = makeBlob({ r: 0.5, w: 96, h: 72, seed: 12.1, amp: 0.2, freq: 2.2, detail: 0.07, ridge: 0.02, spike: 0.3 });
 const coreMat = new THREE.MeshStandardMaterial({
-  color: new THREE.Color('#eaf8ff'), emissive: new THREE.Color('#7fd2ff'), emissiveIntensity: 0.9,
-  roughness: 0.18, metalness: 0.1, envMapIntensity: 1.6
+  color: new THREE.Color('#eaf8ff'), emissive: new THREE.Color('#63c8ff'), emissiveIntensity: 0.9,
+  roughness: 0.12, metalness: 0.15, envMapIntensity: 1.8
 });
 const coreMesh = new THREE.Mesh(coreGeo, coreMat);
 coreMesh.position.y = 2.0;
@@ -1110,9 +1110,9 @@ function frame() {
   coreMesh.rotation.y = clockT * 0.3;
   const pulse = 0.85 + Math.sin(clockT * 1.6) * 0.18;
   const coreOn = numKf(p, [0.55, 1.0, 0.5, 0.8]);
-  coreMat.emissiveIntensity = coreOn * 1.7 * pulse;
-  coreHalo.scale.setScalar(numKf(p, [2.6, 6.4, 2.4, 4.4]) * pulse);
-  coreHalo.material.opacity = clamp(coreOn * 0.22, 0, 1);
+  coreMat.emissiveIntensity = coreOn * 1.25 * pulse;
+  coreHalo.scale.setScalar(numKf(p, [2.2, 3.4, 2.0, 2.8]) * pulse);
+  coreHalo.material.opacity = clamp(coreOn * 0.13, 0, 1);
   coreHalo.position.copy(coreMesh.position);
   coreLight.position.copy(coreMesh.position);
   coreLight.intensity = coreOn * 3.2 * pulse;
