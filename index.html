@@ -898,9 +898,9 @@ const pebbles = [];
 /* ── 아티팩트 3점 (03 씬) ─────────────────────────── */
 const artifacts = [];
 const ART_DEF = [
-  { x: -2.6, r: 0.7, color: '#eaf5ff', name: 'GLACIER FORM' },
-  { x: 0.0, r: 0.8, color: '#e6f6f4', name: 'CRYSTAL AUDIO' },
-  { x: 2.6, r: 0.68, color: '#eef0fb', name: 'SILVER HOUR' }
+  { x: -2.55, r: 0.78, color: '#eaf5ff', name: 'GLACIER FORM' },
+  { x: 0.0, r: 0.9, color: '#e6f6f4', name: 'CRYSTAL AUDIO' },
+  { x: 2.55, r: 0.76, color: '#eef0fb', name: 'SILVER HOUR' }
 ];
 ART_DEF.forEach((def, i) => {
   const g = new THREE.Group();
@@ -1011,8 +1011,8 @@ const CAPTIONS = [
 
 const CAM = [
   { p: [0.35, 2.0, 8.6], t: [0, 2.25, 0], f: 40 },
-  { p: [4.6, 3.4, 7.9], t: [0, 2.55, 0], f: 36 },
-  { p: [0, 2.35, 9.4], t: [0, 1.5, 0], f: 41 },
+  { p: [4.5, 3.7, 10.1], t: [0, 2.7, 0], f: 38 },
+  { p: [0, 1.95, 8.4], t: [0, 1.15, 0], f: 37 },
   { p: [0, 2.3, 9.8], t: [0, 2.35, 0], f: 40 }
 ];
 
@@ -1110,12 +1110,12 @@ function frame() {
   coreMesh.rotation.y = clockT * 0.3;
   const pulse = 0.85 + Math.sin(clockT * 1.6) * 0.18;
   const coreOn = numKf(p, [0.55, 1.0, 0.5, 0.8]);
-  coreMat.emissiveIntensity = coreOn * 2.4 * pulse;
+  coreMat.emissiveIntensity = coreOn * 1.7 * pulse;
   coreHalo.scale.setScalar(numKf(p, [2.6, 6.4, 2.4, 4.4]) * pulse);
   coreHalo.material.opacity = clamp(coreOn * 0.22, 0, 1);
   coreHalo.position.copy(coreMesh.position);
   coreLight.position.copy(coreMesh.position);
-  coreLight.intensity = coreOn * 5.5 * pulse;
+  coreLight.intensity = coreOn * 3.2 * pulse;
 
   // 떠다니는 조각
   pebbleGroup.visible = p < 2.4;
@@ -1136,7 +1136,7 @@ function frame() {
     g.scale.setScalar(Math.max(0.001, on));
     const bob = Math.sin(clockT * 0.6 + i * 1.7) * 0.07;
     g.position.x = lerp(g.userData.base, 0, converge);
-    g.position.y = lerp(0, 1.5, smooth(clamp((p - 1.6) / 0.45, 0, 1))) + bob - converge * 0.4;
+    g.position.y = lerp(0, 1.25, smooth(clamp((p - 1.6) / 0.45, 0, 1))) + bob - converge * 0.4;
     g.position.z = lerp(0, -0.4 + i * 0.4, converge);
     g.rotation.y = clockT * (0.16 + i * 0.03) + dragRot * 0.4;
     g.rotation.z = Math.sin(clockT * 0.4 + i) * 0.03;
@@ -1170,7 +1170,7 @@ function frame() {
   });
 
   // 블룸: 코어가 열릴 때 강해짐
-  bloom.strength += ((0.14 + coreOn * 0.18) - bloom.strength) * (1 - Math.exp(-dt * 2));
+  bloom.strength += ((0.14 + coreOn * 0.1) - bloom.strength) * (1 - Math.exp(-dt * 2));
 
   // 태그 위치
   updateTags();
