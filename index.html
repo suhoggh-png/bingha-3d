@@ -744,18 +744,18 @@ function iceMaterial(opts = {}) {
   const m = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(opts.color ?? '#e9f3fb'),
     metalness: 0.08,
-    roughness: 0.03,
-    transmission: 0.9,
-    thickness: 1.8,
+    roughness: 0.05,
+    transmission: 0.86,
+    thickness: 2.2,
     ior: 1.48,
     clearcoat: 1.0,
     clearcoatRoughness: 0.03,
-    iridescence: 0.4,
+    iridescence: 0.28,
     iridescenceIOR: 1.32,
     iridescenceThicknessRange: [110, 420],
     envMapIntensity: 2.4,
-    attenuationColor: new THREE.Color(opts.attenuation ?? '#dff2ff'),
-    attenuationDistance: opts.attenuationDistance ?? 2.2,
+    attenuationColor: new THREE.Color(opts.attenuation ?? '#e6f4ff'),
+    attenuationDistance: opts.attenuationDistance ?? 2.6,
     specularIntensity: 1.0,
     normalMap,
     normalScale: new THREE.Vector2(opts.bump ?? 0.04, opts.bump ?? 0.04),
@@ -843,8 +843,8 @@ const innerGroup = new THREE.Group();     // 안쪽 껍질
 const pebbleGroup = new THREE.Group();    // 떠다니는 조각
 mainGroup.add(shellGroup, innerGroup, pebbleGroup);
 
-const mainGeo = makeBlob({ r: 1.42, w: MOB() ? 128 : 188, h: MOB() ? 92 : 136, seed: 2.7, amp: 0.15, freq: 1.02, detail: 0.009, ridge: 0.02, taper: 0.68, flare: 0.14, lean: 0.14, smoothIters: 4 });
-const mainMesh = new THREE.Mesh(mainGeo, iceMaterial({ color: '#eaf6ff', attenuationDistance: 1.5, bump: 0.03 }));
+const mainGeo = makeBlob({ r: 1.42, w: MOB() ? 128 : 188, h: MOB() ? 92 : 136, seed: 2.7, amp: 0.1, freq: 0.82, detail: 0.004, ridge: 0.008, taper: 0.62, flare: 0.13, lean: 0.12, smoothIters: 6 });
+const mainMesh = new THREE.Mesh(mainGeo, iceMaterial({ color: '#eaf6ff', attenuationDistance: 2.6, bump: 0.022 }));
 const bb = mainGeo.boundingBox;
 const MYSCALE = 1.36;
 mainMesh.position.y = -bb.min.y * MYSCALE - 0.14;
