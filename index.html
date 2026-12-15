@@ -607,7 +607,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 if ('transmissionResolutionScale' in renderer) renderer.transmissionResolutionScale = MOB() ? 0.5 : 0.65;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(new THREE.Color('#aab9c8'), 12, 42);
+scene.fog = new THREE.Fog(new THREE.Color('#9db0c1'), 16, 58);
 
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 220);
 
@@ -742,9 +742,9 @@ function iceMaterial(opts = {}) {
   const m = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(opts.color ?? '#e9f3fb'),
     metalness: 0.08,
-    roughness: 0.055,
+    roughness: 0.042,
     transmission: 0.85,
-    thickness: 2.2,
+    thickness: 2.6,
     ior: 1.48,
     clearcoat: 1.0,
     clearcoatRoughness: 0.045,
@@ -752,8 +752,8 @@ function iceMaterial(opts = {}) {
     iridescenceIOR: 1.32,
     iridescenceThicknessRange: [110, 420],
     envMapIntensity: 2.4,
-    attenuationColor: new THREE.Color(opts.attenuation ?? '#e6f2ff'),
-    attenuationDistance: opts.attenuationDistance ?? 4.0,
+    attenuationColor: new THREE.Color(opts.attenuation ?? '#b6ddff'),
+    attenuationDistance: opts.attenuationDistance ?? 1.5,
     specularIntensity: 1.0,
     normalMap,
     normalScale: new THREE.Vector2(opts.bump ?? 0.04, opts.bump ?? 0.04),
@@ -779,7 +779,7 @@ const platTex = platformTexture(1024);
 const disc = new THREE.Mesh(
   new THREE.CircleGeometry(8, 180),
   new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#96a7b8'), map: platTex, roughness: 0.5, metalness: 0.0,
+    color: new THREE.Color('#9dabb9'), map: platTex, roughness: 0.5, metalness: 0.0,
     clearcoat: 0.35, clearcoatRoughness: 0.22, envMapIntensity: 0.5,
     normalMap, normalScale: new THREE.Vector2(0.04, 0.04)
   })
@@ -790,7 +790,7 @@ platformGroup.add(disc);
 // 플랫폼 바깥으로 이어지는 무한 바닥 (안개로 사라짐)
 const ground = new THREE.Mesh(
   new THREE.CircleGeometry(40, 96),
-  new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#6f7d8c'), roughness: 0.95, metalness: 0, envMapIntensity: 0.2 })
+  new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#7b8896'), roughness: 0.95, metalness: 0, envMapIntensity: 0.2 })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.06;
@@ -801,7 +801,7 @@ const glowTex = radialTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0)', 256)
 // 바닥에 떨어지는 빛 웅덩이
 const lightPool = new THREE.Mesh(
   new THREE.PlaneGeometry(13, 13),
-  new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, color: new THREE.Color('#fff3e2') })
+  new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false, color: new THREE.Color('#fff3e2') })
 );
 lightPool.rotation.x = -Math.PI / 2;
 lightPool.scale.setScalar(0.85);
@@ -843,8 +843,8 @@ const innerGroup = new THREE.Group();     // 안쪽 껍질
 const pebbleGroup = new THREE.Group();    // 떠다니는 조각
 mainGroup.add(shellGroup, innerGroup, pebbleGroup);
 
-const mainGeo = makeBlob({ r: 1.42, w: MOB() ? 128 : 188, h: MOB() ? 92 : 136, seed: 2.7, amp: 0.12, freq: 1.28, detail: 0.011, ridge: 0.02, taper: 0.55, flare: 0.16, lean: 0.1, smoothIters: 2 });
-const mainMesh = new THREE.Mesh(mainGeo, iceMaterial({ color: '#e9f3fb', attenuationDistance: 4.2, bump: 0.03 }));
+const mainGeo = makeBlob({ r: 1.42, w: MOB() ? 128 : 188, h: MOB() ? 92 : 136, seed: 2.7, amp: 0.16, freq: 1.02, detail: 0.01, ridge: 0.022, taper: 0.62, flare: 0.16, lean: 0.14, smoothIters: 2 });
+const mainMesh = new THREE.Mesh(mainGeo, iceMaterial({ color: '#eaf6ff', attenuationDistance: 1.5, bump: 0.03 }));
 const bb = mainGeo.boundingBox;
 const MYSCALE = 1.24;
 mainMesh.position.y = -bb.min.y * MYSCALE - 0.14;
@@ -852,7 +852,7 @@ mainMesh.scale.set(1, MYSCALE, 1);
 shellGroup.add(mainMesh);
 
 const innerGeo = makeBlob({ r: 1.02, w: 128, h: 92, seed: 7.3, amp: 0.16, freq: 1.7, detail: 0.014, ridge: 0.014, spike: 0.4, bulge: 0.05, smoothIters: 2 });
-const innerMesh = new THREE.Mesh(innerGeo, iceMaterial({ color: '#f0f7fd', attenuationDistance: 3.0, bump: 0.035, attenuation: '#e3f3ff' }));
+const innerMesh = new THREE.Mesh(innerGeo, iceMaterial({ color: '#f4faff', attenuationDistance: 2.0, bump: 0.03, attenuation: '#cfeeff' }));
 innerMesh.position.y = -innerGeo.boundingBox.min.y * 1.14 - 0.1;
 innerMesh.scale.set(1, 1.14, 1);
 innerGroup.add(innerMesh);
@@ -1145,7 +1145,7 @@ function frame() {
   sweep.rotation.z = clockT * 0.14;
   sweep.material.opacity = 0.28 + Math.sin(clockT * 0.5) * 0.08;
   sweep2.rotation.z = -clockT * 0.1;
-  lightPool.material.opacity = 0.22 + Math.sin(clockT * 0.35) * 0.03;
+  lightPool.material.opacity = 0.13 + Math.sin(clockT * 0.35) * 0.02;
 
   // ── 대기 ───────────────────────────────────────────
   const pos = pGeo.attributes.position.array;
