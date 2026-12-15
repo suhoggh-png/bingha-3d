@@ -861,10 +861,12 @@ innerGroup.add(innerMesh);
 
 // 내부 결정 코어
 const coreGeo = makeBlob({ r: 0.5, w: 96, h: 72, seed: 12.1, amp: 0.2, freq: 2.2, detail: 0.07, ridge: 0.02, spike: 0.3 });
-const coreMat = new THREE.MeshStandardMaterial({
-  color: new THREE.Color('#eaf8ff'), emissive: new THREE.Color('#63c8ff'), emissiveIntensity: 0.9,
-  roughness: 0.12, metalness: 0.15, envMapIntensity: 1.8
-});
+const coreMat = iceMaterial({ color: '#e6f6ff', attenuationDistance: 1.2, bump: 0.02, attenuation: '#a9dcff' });
+coreMat.transmission = 0.68;
+coreMat.thickness = 1.1;
+coreMat.roughness = 0.1;
+coreMat.emissive = new THREE.Color('#7fd2ff');
+coreMat.emissiveIntensity = 1.0;
 const coreMesh = new THREE.Mesh(coreGeo, coreMat);
 coreMesh.position.y = 2.0;
 mainGroup.add(coreMesh);
@@ -1110,9 +1112,9 @@ function frame() {
   coreMesh.rotation.y = clockT * 0.3;
   const pulse = 0.85 + Math.sin(clockT * 1.6) * 0.18;
   const coreOn = numKf(p, [0.55, 1.0, 0.5, 0.8]);
-  coreMat.emissiveIntensity = coreOn * 1.25 * pulse;
-  coreHalo.scale.setScalar(numKf(p, [2.2, 3.4, 2.0, 2.8]) * pulse);
-  coreHalo.material.opacity = clamp(coreOn * 0.13, 0, 1);
+  coreMat.emissiveIntensity = coreOn * 1.1 * pulse;
+  coreHalo.scale.setScalar(numKf(p, [1.6, 2.2, 1.5, 1.9]) * pulse);
+  coreHalo.material.opacity = clamp(coreOn * 0.1, 0, 1);
   coreHalo.position.copy(coreMesh.position);
   coreLight.position.copy(coreMesh.position);
   coreLight.intensity = coreOn * 3.2 * pulse;
