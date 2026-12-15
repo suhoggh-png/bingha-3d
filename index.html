@@ -41,7 +41,7 @@
   /* ── 전체 톤: 비네트 + 그레인 ─────────────────────── */
   #vignette{
     position:fixed;inset:0;z-index:2;pointer-events:none;
-    background:radial-gradient(120% 92% at 50% 46%, transparent 44%, rgba(18,30,42,.09) 78%, rgba(14,24,34,.22) 100%);
+    background:radial-gradient(105% 88% at 50% 44%, transparent 32%, rgba(18,30,42,.12) 68%, rgba(12,22,32,.30) 100%);
     mix-blend-mode:multiply;
   }
   #grain{
@@ -618,9 +618,9 @@ const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerH
     new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
       uniforms: {
-        cTop: { value: new THREE.Color('#c3cfdb') },
-        cMid: { value: new THREE.Color('#b0bfcd') },
-        cBot: { value: new THREE.Color('#93a6b8') },
+        cTop: { value: new THREE.Color('#b5c4d2') },
+        cMid: { value: new THREE.Color('#a4b6c6') },
+        cBot: { value: new THREE.Color('#8b9fb2') },
         cGlow: { value: new THREE.Color('#ffeed7') },
         cCool: { value: new THREE.Color('#b3cde3') }
       },
@@ -742,7 +742,7 @@ function iceMaterial(opts = {}) {
   const m = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(opts.color ?? '#e9f3fb'),
     metalness: 0.08,
-    roughness: 0.042,
+    roughness: 0.032,
     transmission: 0.85,
     thickness: 2.6,
     ior: 1.48,
@@ -934,17 +934,17 @@ world.add(ceilGroup);
 {
   // 천장 링 라이트: 선명한 선 대신 부드러운 빛무리로
   const halo = new THREE.Mesh(
-    new THREE.PlaneGeometry(26, 18),
-    new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color('#fff4e4'), transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false })
+    new THREE.PlaneGeometry(16, 9),
+    new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color('#fff4e4'), transparent: true, opacity: 0.11, blending: THREE.AdditiveBlending, depthWrite: false })
   );
-  halo.position.set(0, 5.6, -9.0);
+  halo.position.set(0, 5.4, -8.2);
   ceilGroup.add(halo);
 
   const core = new THREE.Mesh(
-    new THREE.PlaneGeometry(11, 3.2),
-    new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color('#ffffff'), transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false })
+    new THREE.PlaneGeometry(7, 1.8),
+    new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color('#ffffff'), transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false })
   );
-  core.position.set(0, 5.3, -7.6);
+  core.position.set(0, 5.2, -7.0);
   ceilGroup.add(core);
 }
 
@@ -991,7 +991,7 @@ composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MOB() ? 1.25 : 1.5
 composer.setSize(window.innerWidth, window.innerHeight);
 composer.addPass(new RenderPass(scene, camera));
 
-const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.22, 0.6, 1.12);
+const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.18, 0.55, 1.2);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
@@ -1165,7 +1165,7 @@ function frame() {
   });
 
   // 블룸: 코어가 열릴 때 강해짐
-  bloom.strength += ((0.18 + coreOn * 0.3) - bloom.strength) * (1 - Math.exp(-dt * 2));
+  bloom.strength += ((0.14 + coreOn * 0.26) - bloom.strength) * (1 - Math.exp(-dt * 2));
 
   // 태그 위치
   updateTags();
