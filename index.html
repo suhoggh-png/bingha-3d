@@ -747,7 +747,7 @@ function iceMaterial(opts = {}) {
     metalness: 0.08,
     roughness: 0.05,
     transmission: 0.86,
-    thickness: 2.2,
+    thickness: 2.6,
     ior: 1.48,
     clearcoat: 1.0,
     clearcoatRoughness: 0.03,
@@ -844,7 +844,7 @@ const innerGroup = new THREE.Group();     // 안쪽 껍질
 const pebbleGroup = new THREE.Group();    // 떠다니는 조각
 mainGroup.add(shellGroup, innerGroup, pebbleGroup);
 
-const mainGeo = makeBlob({ r: 1.42, w: MOB() ? 128 : 188, h: MOB() ? 92 : 136, seed: 2.7, amp: 0.11, freq: 0.82, detail: 0.004, ridge: 0.03, taper: 0.7, flare: 0.13, lean: 0.06, smoothIters: 5 });
+const mainGeo = makeBlob({ r: 1.42, w: MOB() ? 128 : 188, h: MOB() ? 92 : 136, seed: 2.7, amp: 0.09, freq: 0.82, detail: 0.003, ridge: 0.016, taper: 0.7, flare: 0.13, lean: 0.06, smoothIters: 5 });
 const mainMesh = new THREE.Mesh(mainGeo, iceMaterial({ color: '#eaf6ff', attenuationDistance: 2.6, bump: 0.022 }));
 const bb = mainGeo.boundingBox;
 const MYSCALE = 1.5;
@@ -882,8 +882,8 @@ const pebbles = [];
 {
   const n = MOB() ? 4 : 5;
   for (let i = 0; i < n; i++) {
-    const s = 0.07 + Math.random() * 0.1;
-    const g = makeBlob({ r: s, w: 56, h: 40, seed: 20 + i * 3.7, amp: 0.16, freq: 1.8, detail: 0.015, ridge: 0.012, smoothIters: 2 });
+    const s = 0.1 + Math.random() * 0.1;
+    const g = makeBlob({ r: s, w: 56, h: 40, seed: 20 + i * 3.7, amp: 0.12, freq: 1.0, detail: 0.004, ridge: 0.01, smoothIters: 4 });
     const m = new THREE.Mesh(g, iceMaterial({ color: '#eef7fe', attenuationDistance: 3.0, bump: 0.035 }));
     const a = (i / n) * Math.PI * 2 + Math.random();
     const rad = 1.95 + Math.random() * 0.75;
