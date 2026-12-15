@@ -607,7 +607,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 if ('transmissionResolutionScale' in renderer) renderer.transmissionResolutionScale = MOB() ? 0.5 : 0.65;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(new THREE.Color('#b7c6d4'), 12, 42);
+scene.fog = new THREE.Fog(new THREE.Color('#aab9c8'), 12, 42);
 
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 220);
 
@@ -618,9 +618,9 @@ const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerH
     new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
       uniforms: {
-        cTop: { value: new THREE.Color('#cbd8e3') },
-        cMid: { value: new THREE.Color('#b7c6d4') },
-        cBot: { value: new THREE.Color('#9db0c1') },
+        cTop: { value: new THREE.Color('#c3cfdb') },
+        cMid: { value: new THREE.Color('#b0bfcd') },
+        cBot: { value: new THREE.Color('#93a6b8') },
         cGlow: { value: new THREE.Color('#ffeed7') },
         cCool: { value: new THREE.Color('#b3cde3') }
       },
@@ -715,15 +715,15 @@ scene.environment = buildEnvironment();
 if ('environmentIntensity' in scene) scene.environmentIntensity = 1.0;
 
 /* ── 조명 ─────────────────────────────────────────── */
-const keyLight = new THREE.DirectionalLight(new THREE.Color('#fff8ef'), 1.9);
+const keyLight = new THREE.DirectionalLight(new THREE.Color('#fff8ef'), 0.85);
 keyLight.position.set(4.5, 9, 6);
 scene.add(keyLight);
 
-const rimLight = new THREE.DirectionalLight(new THREE.Color('#cfe6ff'), 0.85);
+const rimLight = new THREE.DirectionalLight(new THREE.Color('#cfe6ff'), 0.5);
 rimLight.position.set(-5, 4.5, -7);
 scene.add(rimLight);
 
-const fillLight = new THREE.DirectionalLight(new THREE.Color('#e8f2fb'), 0.28);
+const fillLight = new THREE.DirectionalLight(new THREE.Color('#e8f2fb'), 0.16);
 fillLight.position.set(-6, 2, 5);
 scene.add(fillLight);
 
@@ -779,8 +779,8 @@ const platTex = platformTexture(1024);
 const disc = new THREE.Mesh(
   new THREE.CircleGeometry(8, 180),
   new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#b8c5d3'), map: platTex, roughness: 0.42, metalness: 0.0,
-    clearcoat: 0.55, clearcoatRoughness: 0.16, envMapIntensity: 0.75,
+    color: new THREE.Color('#96a7b8'), map: platTex, roughness: 0.5, metalness: 0.0,
+    clearcoat: 0.35, clearcoatRoughness: 0.22, envMapIntensity: 0.5,
     normalMap, normalScale: new THREE.Vector2(0.04, 0.04)
   })
 );
@@ -790,7 +790,7 @@ platformGroup.add(disc);
 // 플랫폼 바깥으로 이어지는 무한 바닥 (안개로 사라짐)
 const ground = new THREE.Mesh(
   new THREE.CircleGeometry(40, 96),
-  new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#8e9dad'), roughness: 0.95, metalness: 0, envMapIntensity: 0.25 })
+  new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#6f7d8c'), roughness: 0.95, metalness: 0, envMapIntensity: 0.2 })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.06;
@@ -801,10 +801,10 @@ const glowTex = radialTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0)', 256)
 // 바닥에 떨어지는 빛 웅덩이
 const lightPool = new THREE.Mesh(
   new THREE.PlaneGeometry(13, 13),
-  new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false, color: new THREE.Color('#fff3e2') })
+  new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, color: new THREE.Color('#fff3e2') })
 );
 lightPool.rotation.x = -Math.PI / 2;
-lightPool.scale.setScalar(0.75);
+lightPool.scale.setScalar(0.85);
 lightPool.position.y = 0.012;
 platformGroup.add(lightPool);
 
@@ -934,19 +934,20 @@ ART_DEF.forEach((def, i) => {
 const ceilGroup = new THREE.Group();
 world.add(ceilGroup);
 {
-  const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff') });
-  ringMat.toneMapped = false;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(5.4, 0.05, 12, 180), ringMat);
-  ring.rotation.x = Math.PI / 2;
-  ring.position.set(0, 5.9, -5.2);
-  ceilGroup.add(ring);
-
+  // 천장 링 라이트: 선명한 선 대신 부드러운 빛무리로
   const halo = new THREE.Mesh(
     new THREE.PlaneGeometry(26, 18),
-    new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color('#fff4e4'), transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false })
+    new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color('#fff4e4'), transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false })
   );
   halo.position.set(0, 5.6, -9.0);
   ceilGroup.add(halo);
+
+  const core = new THREE.Mesh(
+    new THREE.PlaneGeometry(11, 3.2),
+    new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color('#ffffff'), transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  core.position.set(0, 5.3, -7.6);
+  ceilGroup.add(core);
 }
 
 /* ── 안개 레이어 ──────────────────────────────────── */
@@ -1144,7 +1145,7 @@ function frame() {
   sweep.rotation.z = clockT * 0.14;
   sweep.material.opacity = 0.28 + Math.sin(clockT * 0.5) * 0.08;
   sweep2.rotation.z = -clockT * 0.1;
-  lightPool.material.opacity = 0.05 + Math.sin(clockT * 0.35) * 0.015;
+  lightPool.material.opacity = 0.22 + Math.sin(clockT * 0.35) * 0.03;
 
   // ── 대기 ───────────────────────────────────────────
   const pos = pGeo.attributes.position.array;
