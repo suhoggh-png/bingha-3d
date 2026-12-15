@@ -103,14 +103,15 @@
   .scenename{font-size:9px;letter-spacing:.2em;color:var(--mute)}
 
   .dots{position:absolute;right:var(--pad);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;pointer-events:auto}
-  .dot{display:flex;align-items:center;gap:10px;background:none;border:0;padding:2px;cursor:pointer;font:inherit;color:var(--mute);
+  .dot{position:relative;display:flex;align-items:center;gap:9px;background:none;border:0;padding:2px;cursor:pointer;font:inherit;color:var(--mute);
        letter-spacing:.16em;opacity:.75;transition:opacity .3s var(--ease),color .3s var(--ease)}
-  .dot em{font-style:normal;font-size:9px;order:2;opacity:0;transform:translateX(6px);transition:.35s var(--ease)}
+  .dot em{position:absolute;right:calc(100% + 9px);top:50%;transform:translate(7px,-50%);font-style:normal;font-size:9px;
+       letter-spacing:.16em;opacity:0;transition:.35s var(--ease);white-space:nowrap}
   .dot s{display:block;width:16px;height:1px;background:currentColor;text-decoration:none;transition:width .4s var(--ease)}
-  .dot span{order:1;font-size:9px}
+  .dot span{font-size:9px}
   .dot:hover,.dot.on{opacity:1;color:var(--ink)}
   .dot:hover s,.dot.on s{width:30px}
-  .dot:hover em,.dot.on em{opacity:1;transform:none}
+  .dot:hover em,.dot.on em{opacity:1;transform:translate(0,-50%)}
 
   .nexus{position:absolute;left:50%;bottom:calc(var(--pad) + 2px);transform:translateX(-50%);pointer-events:auto}
   .next{display:inline-flex;align-items:center;gap:10px;background:none;border:1px solid transparent;border-radius:999px;
@@ -1264,7 +1265,7 @@ function animate(){
   const yf = kf([[0,0],[2.3,0],[2.8,1.24],[3,1.24]], p);
   const sf = kf([[0,1],[2.3,1],[2.8,0.72],[3,0.72]], p);
   const ao = kf([[0,1],[2.3,1],[2.7,0.54],[3,0.54]], p);
-  const my = kf([[0,1.28],[1,1.95],[2,1.7],[3,1.95]], p);
+  const my = kf([[0,1.28],[1,-1.15],[2,0],[3,1.95]], p);
   rig.position.set(state.mobile ? 0 : xf*halfW, state.mobile ? my : yf, 0);
   rig.scale.setScalar(state.mobile ? 0.5 : sf);
 
