@@ -8,11 +8,15 @@
   iframe{border:1px solid #4a5666;display:block;background:#fff}
 </style></head><body>
 <div class="wrap">
-  <figure><figcaption>desktop — 1440 × 900</figcaption><iframe id="d" src="./index.html" width="1440" height="900" title="desktop"></iframe></figure>
-  <figure><figcaption>mobile — 390 × 844</figcaption><iframe id="m" src="./index.html" width="390" height="844" title="mobile"></iframe></figure>
+  <figure><figcaption>desktop — 1440 × 900</figcaption><iframe id="d" width="1440" height="900" title="desktop"></iframe></figure>
+  <figure><figcaption>mobile — 390 × 844</figcaption><iframe id="m" width="390" height="844" title="mobile"></iframe></figure>
 </div>
 <script>
-  var s = +(new URLSearchParams(location.search).get('s') || 0);
+  var qs = new URLSearchParams(location.search);
+  var s = +(qs.get('s') || 0);
+  var v = qs.get('v') || String(Date.now());
+  document.getElementById('d').src = './index.html?v=' + v;
+  document.getElementById('m').src = './index.html?v=' + v;
   function jump(){
     ['d','m'].forEach(function(id){
       var f = document.getElementById(id);
@@ -22,6 +26,6 @@
       }catch(e){}
     });
   }
-  window.addEventListener('load', function(){ setTimeout(jump, 2200); });
+  [2500, 4000, 6000, 8000].forEach(function(t){ setTimeout(jump, t); });
 </script>
 </body></html>
