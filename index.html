@@ -1373,6 +1373,18 @@ function animate(){
 }
 
 /* ─────────────────────────── boot ─────────────────────────── */
+window.__BINGHA.inspect = function(){
+  const proj = v => { const q = v.clone().project(camera); return [Math.round((q.x*0.5+0.5)*innerWidth), Math.round((-q.y*0.5+0.5)*innerHeight)]; };
+  return {
+    p:+state.p.toFixed(3), rigScale:rig.scale.x, rigChildren:rig.children.length,
+    cam:[camera.position.x, camera.position.y, camera.position.z].map(n=>+n.toFixed(2)),
+    calls:renderer.info.render.calls, tris:renderer.info.render.triangles,
+    shards:shards.map((s,i)=>({i, vis:s.mesh.visible, op:+s.mat.opacity.toFixed(2),
+      pos:[s.mesh.position.x, s.mesh.position.y, s.mesh.position.z].map(n=>+n.toFixed(2)),
+      sc:+s.mesh.scale.x.toFixed(2), scr:proj(s.mesh.position)})),
+    camProj:proj(new THREE.Vector3(0,0,0))
+  };
+};
 function boot(){
   measure();
   resize();
