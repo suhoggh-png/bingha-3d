@@ -678,6 +678,8 @@ function buildEnvironment() {
   ));
 
   box('#ffffff', 6.0, 16, 16, [0, 11, 0], [Math.PI / 2, 0, 0]);            // 천장 대형 소프트박스
+  box('#ffffff', 9.0, 5.2, 0.85, [0, 2.6, 8.6]);                            // 정면 크리스프 스트립 (반사 하이라이트)
+  box('#f2f9ff', 6.5, 0.7, 5.5, [-4.6, 2.4, 7.4], [0, 0.5, 0]);            // 대각 스트립
   box('#ffffff', 5.0, 8, 9, [0, 5.5, 9], [0, 0, 0]);                       // 정면 대형 소프트박스 (반사용)
   box('#fff4e6', 2.6, 7, 7, [3.5, 9.6, -2.5], [Math.PI / 2, 0, 0.3]);     // 따뜻한 보조광
   box('#eaf4ff', 4.0, 1.6, 12, [-8.5, 3.5, 2.0], [0, Math.PI / 2, 0]);    // 좌측 스트립
@@ -742,18 +744,18 @@ function iceMaterial(opts = {}) {
   const m = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(opts.color ?? '#e9f3fb'),
     metalness: 0.08,
-    roughness: 0.032,
-    transmission: 0.85,
-    thickness: 2.6,
+    roughness: 0.03,
+    transmission: 0.9,
+    thickness: 1.8,
     ior: 1.48,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.045,
-    iridescence: 0.7,
+    clearcoatRoughness: 0.03,
+    iridescence: 0.4,
     iridescenceIOR: 1.32,
     iridescenceThicknessRange: [110, 420],
     envMapIntensity: 2.4,
-    attenuationColor: new THREE.Color(opts.attenuation ?? '#b6ddff'),
-    attenuationDistance: opts.attenuationDistance ?? 1.5,
+    attenuationColor: new THREE.Color(opts.attenuation ?? '#dff2ff'),
+    attenuationDistance: opts.attenuationDistance ?? 2.2,
     specularIntensity: 1.0,
     normalMap,
     normalScale: new THREE.Vector2(opts.bump ?? 0.04, opts.bump ?? 0.04),
@@ -799,7 +801,7 @@ const glowTex = radialTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0)', 256)
 // 바닥에 떨어지는 빛 웅덩이
 const lightPool = new THREE.Mesh(
   new THREE.PlaneGeometry(13, 13),
-  new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false, color: new THREE.Color('#fff3e2') })
+  new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false, color: new THREE.Color('#e8f5ff') })
 );
 lightPool.rotation.x = -Math.PI / 2;
 lightPool.scale.setScalar(0.85);
@@ -841,10 +843,10 @@ const innerGroup = new THREE.Group();     // 안쪽 껍질
 const pebbleGroup = new THREE.Group();    // 떠다니는 조각
 mainGroup.add(shellGroup, innerGroup, pebbleGroup);
 
-const mainGeo = makeBlob({ r: 1.42, w: MOB() ? 128 : 188, h: MOB() ? 92 : 136, seed: 2.7, amp: 0.145, freq: 1.02, detail: 0.009, ridge: 0.02, taper: 0.6, flare: 0.16, lean: 0.14, smoothIters: 4 });
+const mainGeo = makeBlob({ r: 1.42, w: MOB() ? 128 : 188, h: MOB() ? 92 : 136, seed: 2.7, amp: 0.15, freq: 1.02, detail: 0.009, ridge: 0.02, taper: 0.68, flare: 0.14, lean: 0.14, smoothIters: 4 });
 const mainMesh = new THREE.Mesh(mainGeo, iceMaterial({ color: '#eaf6ff', attenuationDistance: 1.5, bump: 0.03 }));
 const bb = mainGeo.boundingBox;
-const MYSCALE = 1.32;
+const MYSCALE = 1.36;
 mainMesh.position.y = -bb.min.y * MYSCALE - 0.14;
 mainMesh.scale.set(1, MYSCALE, 1);
 shellGroup.add(mainMesh);
@@ -877,9 +879,9 @@ mainGroup.add(coreHalo);
 // 떠다니는 얼음 조각
 const pebbles = [];
 {
-  const n = MOB() ? 4 : 6;
+  const n = MOB() ? 4 : 5;
   for (let i = 0; i < n; i++) {
-    const s = 0.08 + Math.random() * 0.11;
+    const s = 0.07 + Math.random() * 0.1;
     const g = makeBlob({ r: s, w: 56, h: 40, seed: 20 + i * 3.7, amp: 0.16, freq: 1.8, detail: 0.015, ridge: 0.012, smoothIters: 2 });
     const m = new THREE.Mesh(g, iceMaterial({ color: '#eef7fe', attenuationDistance: 3.0, bump: 0.035 }));
     const a = (i / n) * Math.PI * 2 + Math.random();
