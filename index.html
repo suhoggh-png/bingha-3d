@@ -853,10 +853,10 @@ mainMesh.position.y = -bb.min.y * MYSCALE - 0.14;
 mainMesh.scale.set(1, MYSCALE, 1);
 shellGroup.add(mainMesh);
 
-const innerGeo = makeBlob({ r: 0.82, w: 128, h: 92, seed: 7.3, amp: 0.13, freq: 1.05, detail: 0.004, ridge: 0.012, taper: 0.52, smoothIters: 5 });
+const innerGeo = makeBlob({ r: 0.76, w: 128, h: 92, seed: 7.3, amp: 0.12, freq: 1.05, detail: 0.004, ridge: 0.012, taper: 0.78, smoothIters: 5 });
 const innerMesh = new THREE.Mesh(innerGeo, iceMaterial({ color: '#f4faff', attenuationDistance: 2.0, bump: 0.03, attenuation: '#cfeeff' }));
-innerMesh.position.y = -innerGeo.boundingBox.min.y + 0.12;
-innerMesh.scale.set(1, 1.05, 1);
+innerMesh.position.y = -innerGeo.boundingBox.min.y * 0.9 + 0.16;
+innerMesh.scale.set(1, 0.9, 1);
 innerGroup.add(innerMesh);
 
 // 내부 결정 코어
@@ -881,14 +881,14 @@ mainGroup.add(coreHalo);
 // 떠다니는 얼음 조각
 const pebbles = [];
 {
-  const n = MOB() ? 4 : 5;
+  const n = MOB() ? 3 : 4;
   for (let i = 0; i < n; i++) {
-    const s = 0.1 + Math.random() * 0.1;
+    const s = 0.11 + Math.random() * 0.1;
     const g = makeBlob({ r: s, w: 56, h: 40, seed: 20 + i * 3.7, amp: 0.12, freq: 1.0, detail: 0.004, ridge: 0.01, smoothIters: 4 });
     const m = new THREE.Mesh(g, iceMaterial({ color: '#eef7fe', attenuationDistance: 3.0, bump: 0.035 }));
-    const a = (i / n) * Math.PI * 2 + Math.random();
-    const rad = 2.35 + Math.random() * 0.7;
-    m.position.set(Math.cos(a) * rad, 0.85 + Math.random() * 2.3, Math.sin(a) * rad);
+    const a = (i / n) * Math.PI * 2 + Math.PI * 0.42;
+    const rad = 2.95 + Math.random() * 0.75;
+    m.position.set(Math.cos(a) * rad, 0.9 + Math.random() * 2.4, Math.sin(a) * rad);
     m.userData = { a, rad, y: m.position.y, sp: 0.05 + Math.random() * 0.08, bob: Math.random() * 6.28 };
     pebbleGroup.add(m);
     pebbles.push(m);
