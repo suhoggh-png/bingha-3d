@@ -449,22 +449,22 @@ function platformTexture(size = 1024) {
   const [c, g] = canvas2d(size);
   const cx = size / 2;
   const rg = g.createRadialGradient(cx, cx, 0, cx, cx, cx);
-  rg.addColorStop(0.00, '#ffffff');
-  rg.addColorStop(0.24, '#f6f9fc');
-  rg.addColorStop(0.52, '#e8eef4');
-  rg.addColorStop(0.80, '#d8e1e9');
-  rg.addColorStop(0.94, '#c9d3dd');
-  rg.addColorStop(1.00, '#c2ccd7');
+  rg.addColorStop(0.00, '#f7fafc');
+  rg.addColorStop(0.24, '#e9eff5');
+  rg.addColorStop(0.52, '#d9e2ea');
+  rg.addColorStop(0.80, '#c8d3dd');
+  rg.addColorStop(0.94, '#bcc8d3');
+  rg.addColorStop(1.00, '#b3c0cc');
   g.fillStyle = rg;
   g.fillRect(0, 0, size, size);
 
   // 동심원
-  for (let i = 1; i <= 18; i++) {
-    const rr = cx * Math.pow(i / 18, 0.92);
+  for (let i = 1; i <= 22; i++) {
+    const rr = cx * Math.pow(i / 22, 0.92);
     g.beginPath();
     g.arc(cx, cx, rr, 0, Math.PI * 2);
-    g.strokeStyle = `rgba(28,48,68,${0.055 * (1 - i / 26)})`;
-    g.lineWidth = 1.1;
+    g.strokeStyle = `rgba(28,48,68,${0.10 * (1 - i / 30)})`;
+    g.lineWidth = 1.3;
     g.stroke();
   }
   // 안쪽 밝은 링
@@ -701,7 +701,7 @@ const normalMap = microNormal(256);
 
 function iceMaterial(opts = {}) {
   const m = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(opts.color ?? '#cfe3f7'),
+    color: new THREE.Color(opts.color ?? '#e9f3fb'),
     metalness: 0.08,
     roughness: 0.055,
     transmission: 0.85,
@@ -713,13 +713,13 @@ function iceMaterial(opts = {}) {
     iridescenceIOR: 1.32,
     iridescenceThicknessRange: [110, 420],
     envMapIntensity: 2.2,
-    attenuationColor: new THREE.Color(opts.attenuation ?? '#9ed2f7'),
-    attenuationDistance: opts.attenuationDistance ?? 2.0,
+    attenuationColor: new THREE.Color(opts.attenuation ?? '#e6f2ff'),
+    attenuationDistance: opts.attenuationDistance ?? 4.0,
     specularIntensity: 1.0,
     normalMap,
-    normalScale: new THREE.Vector2(opts.bump ?? 0.07, opts.bump ?? 0.07),
+    normalScale: new THREE.Vector2(opts.bump ?? 0.04, opts.bump ?? 0.04),
     clearcoatNormalMap: normalMap,
-    clearcoatNormalScale: new THREE.Vector2((opts.bump ?? 0.07) * 0.7, (opts.bump ?? 0.07) * 0.7),
+    clearcoatNormalScale: new THREE.Vector2((opts.bump ?? 0.04) * 0.7, (opts.bump ?? 0.04) * 0.7),
     side: THREE.FrontSide
   });
   if ('dispersion' in m) m.dispersion = opts.dispersion ?? 2.2;
@@ -738,11 +738,11 @@ world.add(platformGroup);
 
 const platTex = platformTexture(1024);
 const disc = new THREE.Mesh(
-  new THREE.CircleGeometry(4.6, 160),
+  new THREE.CircleGeometry(8, 180),
   new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, map: platTex, roughness: 0.22, metalness: 0.0,
-    clearcoat: 1.0, clearcoatRoughness: 0.07, envMapIntensity: 1.5,
-    normalMap, normalScale: new THREE.Vector2(0.06, 0.06)
+    color: new THREE.Color('#e8eff6'), map: platTex, roughness: 0.3, metalness: 0.0,
+    clearcoat: 1.0, clearcoatRoughness: 0.1, envMapIntensity: 1.1,
+    normalMap, normalScale: new THREE.Vector2(0.04, 0.04)
   })
 );
 disc.rotation.x = -Math.PI / 2;
@@ -750,11 +750,11 @@ platformGroup.add(disc);
 
 // 플랫폼 바깥으로 이어지는 무한 바닥 (안개로 사라짐)
 const ground = new THREE.Mesh(
-  new THREE.CircleGeometry(26, 96),
-  new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#d3dce5'), roughness: 0.75, metalness: 0, envMapIntensity: 0.6 })
+  new THREE.CircleGeometry(40, 96),
+  new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#b6c3d0'), roughness: 0.9, metalness: 0, envMapIntensity: 0.35 })
 );
 ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.02;
+ground.position.y = -0.06;
 platformGroup.add(ground);
 
 const glowTex = radialTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0)', 256);
@@ -762,7 +762,7 @@ const glowTex = radialTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0)', 256)
 // 바닥에 떨어지는 빛 웅덩이
 const lightPool = new THREE.Mesh(
   new THREE.PlaneGeometry(13, 13),
-  new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, color: new THREE.Color('#fff3e2') })
+  new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0.09, blending: THREE.AdditiveBlending, depthWrite: false, color: new THREE.Color('#fff3e2') })
 );
 lightPool.rotation.x = -Math.PI / 2;
 lightPool.position.y = 0.012;
@@ -803,16 +803,16 @@ const innerGroup = new THREE.Group();     // 안쪽 껍질
 const pebbleGroup = new THREE.Group();    // 떠다니는 조각
 mainGroup.add(shellGroup, innerGroup, pebbleGroup);
 
-const mainGeo = makeBlob({ r: 1.5, w: MOB() ? 128 : 188, h: MOB() ? 92 : 136, seed: 2.7, amp: 0.13, freq: 1.55, detail: 0.045, ridge: 0.04, spike: 0.28, bulge: 0.1 });
-const mainMesh = new THREE.Mesh(mainGeo, iceMaterial({ color: '#d5e7f8', attenuationDistance: 1.8, bump: 0.09 }));
+const mainGeo = makeBlob({ r: 1.5, w: MOB() ? 128 : 188, h: MOB() ? 92 : 136, seed: 2.7, amp: 0.11, freq: 1.3, detail: 0.012, ridge: 0.018, spike: 0.22, bulge: 0.08 });
+const mainMesh = new THREE.Mesh(mainGeo, iceMaterial({ color: '#e9f3fb', attenuationDistance: 4.2, bump: 0.04 }));
 const bb = mainGeo.boundingBox;
 const MYSCALE = 1.06;
 mainMesh.position.y = -bb.min.y * MYSCALE - 0.14;
 mainMesh.scale.set(1, MYSCALE, 1);
 shellGroup.add(mainMesh);
 
-const innerGeo = makeBlob({ r: 1.02, w: 128, h: 92, seed: 7.3, amp: 0.19, freq: 1.9, detail: 0.06, ridge: 0.04, spike: 0.5, bulge: 0.06 });
-const innerMesh = new THREE.Mesh(innerGeo, iceMaterial({ color: '#eef6ff', attenuationDistance: 1.7, bump: 0.14, attenuation: '#cfe9ff' }));
+const innerGeo = makeBlob({ r: 1.02, w: 128, h: 92, seed: 7.3, amp: 0.16, freq: 1.7, detail: 0.014, ridge: 0.014, spike: 0.4, bulge: 0.05 });
+const innerMesh = new THREE.Mesh(innerGeo, iceMaterial({ color: '#f0f7fd', attenuationDistance: 3.0, bump: 0.035, attenuation: '#e3f3ff' }));
 innerMesh.position.y = -innerGeo.boundingBox.min.y * 1.14 - 0.1;
 innerMesh.scale.set(1, 1.14, 1);
 innerGroup.add(innerMesh);
@@ -842,8 +842,8 @@ const pebbles = [];
   const n = MOB() ? 5 : 8;
   for (let i = 0; i < n; i++) {
     const s = 0.1 + Math.random() * 0.16;
-    const g = makeBlob({ r: s, w: 56, h: 40, seed: 20 + i * 3.7, amp: 0.2, freq: 2.1, detail: 0.07, ridge: 0.03 });
-    const m = new THREE.Mesh(g, iceMaterial({ color: '#e8f3fd', attenuationDistance: 1.2, bump: 0.1 }));
+    const g = makeBlob({ r: s, w: 56, h: 40, seed: 20 + i * 3.7, amp: 0.16, freq: 1.8, detail: 0.015, ridge: 0.012 });
+    const m = new THREE.Mesh(g, iceMaterial({ color: '#eef7fe', attenuationDistance: 3.0, bump: 0.035 }));
     const a = (i / n) * Math.PI * 2 + Math.random();
     const rad = 2.15 + Math.random() * 0.9;
     m.position.set(Math.cos(a) * rad, 1.1 + Math.random() * 2.9, Math.sin(a) * rad);
@@ -864,12 +864,12 @@ ART_DEF.forEach((def, i) => {
   const g = new THREE.Group();
   const geo = makeBlob({
     r: def.r, w: MOB() ? 84 : 116, h: MOB() ? 62 : 88,
-    seed: 31 + i * 9.13, amp: 0.19, freq: 1.85, detail: 0.055, ridge: 0.035,
-    spike: i === 1 ? 0.75 : 0.32, bulge: 0.14, twist: 0.2
+    seed: 31 + i * 9.13, amp: 0.16, freq: 1.7, detail: 0.014, ridge: 0.014,
+    spike: i === 1 ? 0.6 : 0.26, bulge: 0.1, twist: 0.2
   });
   const mesh = new THREE.Mesh(geo, iceMaterial({
-    color: def.color, attenuationDistance: 1.6, bump: 0.15,
-    attenuation: i === 1 ? '#bfeff0' : '#c6ddff'
+    color: def.color, attenuationDistance: 3.4, bump: 0.04,
+    attenuation: i === 1 ? '#e6f7f7' : '#e6f0ff'
   }));
   mesh.position.y = -geo.boundingBox.min.y;
   g.add(mesh);
@@ -903,7 +903,7 @@ world.add(ceilGroup);
 
   const halo = new THREE.Mesh(
     new THREE.PlaneGeometry(22, 15),
-    new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color('#fff4e4'), transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false })
+    new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color('#fff4e4'), transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false })
   );
   halo.position.set(0, 8.0, -6.4);
   ceilGroup.add(halo);
@@ -914,7 +914,7 @@ const mists = [];
 for (let i = 0; i < 3; i++) {
   const m = new THREE.Mesh(
     new THREE.PlaneGeometry(26, 16),
-    new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color('#eef4f9'), transparent: true, opacity: 0.09 - i * 0.02, depthWrite: false, blending: THREE.AdditiveBlending })
+    new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color('#eef4f9'), transparent: true, opacity: 0.05 - i * 0.012, depthWrite: false, blending: THREE.AdditiveBlending })
   );
   m.position.set((i - 1) * 6, 2.2 + i * 0.6, -4.5 - i * 2.6);
   m.userData = { baseX: m.position.x, i };
@@ -938,7 +938,7 @@ const pGeo = new THREE.BufferGeometry();
   pGeo.setAttribute('spd', new THREE.BufferAttribute(spd, 1));
 }
 const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({
-  size: 0.035, map: glowTex, transparent: true, opacity: 0.55,
+  size: 0.03, map: glowTex, transparent: true, opacity: 0.42,
   sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color('#ffffff')
 }));
 particles.frustumCulled = false;
@@ -952,7 +952,7 @@ composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MOB() ? 1.25 : 1.5
 composer.setSize(window.innerWidth, window.innerHeight);
 composer.addPass(new RenderPass(scene, camera));
 
-const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.28, 0.65, 1.02);
+const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.22, 0.6, 1.12);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
@@ -1068,7 +1068,7 @@ function frame() {
   const coreOn = numKf(p, [0.55, 1.0, 0.5, 0.8]);
   coreMat.emissiveIntensity = coreOn * 2.4 * pulse;
   coreHalo.scale.setScalar(numKf(p, [2.6, 6.4, 2.4, 4.4]) * pulse);
-  coreHalo.material.opacity = clamp(coreOn * 0.32, 0, 1);
+  coreHalo.material.opacity = clamp(coreOn * 0.22, 0, 1);
   coreHalo.position.copy(coreMesh.position);
   coreLight.position.copy(coreMesh.position);
   coreLight.intensity = coreOn * 16 * pulse;
@@ -1104,7 +1104,7 @@ function frame() {
   sweep.rotation.z = clockT * 0.14;
   sweep.material.opacity = 0.28 + Math.sin(clockT * 0.5) * 0.08;
   sweep2.rotation.z = -clockT * 0.1;
-  lightPool.material.opacity = 0.15 + Math.sin(clockT * 0.35) * 0.03;
+  lightPool.material.opacity = 0.075 + Math.sin(clockT * 0.35) * 0.02;
 
   // ── 대기 ───────────────────────────────────────────
   const pos = pGeo.attributes.position.array;
@@ -1122,11 +1122,11 @@ function frame() {
 
   mists.forEach((m, i) => {
     m.position.x = m.userData.baseX + Math.sin(clockT * 0.08 + i * 2) * 1.4;
-    m.material.opacity = (0.085 - i * 0.018) * (0.7 + Math.sin(clockT * 0.2 + i) * 0.3);
+    m.material.opacity = (0.045 - i * 0.01) * (0.7 + Math.sin(clockT * 0.2 + i) * 0.3);
   });
 
   // 블룸: 코어가 열릴 때 강해짐
-  bloom.strength += ((0.24 + coreOn * 0.3) - bloom.strength) * (1 - Math.exp(-dt * 2));
+  bloom.strength += ((0.18 + coreOn * 0.3) - bloom.strength) * (1 - Math.exp(-dt * 2));
 
   // 태그 위치
   updateTags();
