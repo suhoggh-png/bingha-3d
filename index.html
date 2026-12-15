@@ -1138,7 +1138,7 @@ function frame() {
     g.scale.setScalar(Math.max(0.001, on));
     const bob = Math.sin(clockT * 0.6 + i * 1.7) * 0.07;
     g.position.x = lerp(g.userData.base, 0, converge);
-    g.position.y = lerp(0, 1.25, smooth(clamp((p - 1.6) / 0.45, 0, 1))) + bob - converge * 0.4;
+    g.position.y = lerp(0, 0.5, smooth(clamp((p - 1.6) / 0.45, 0, 1))) + bob - converge * 0.3;
     g.position.z = lerp(0, -0.4 + i * 0.4, converge);
     g.rotation.y = clockT * (0.16 + i * 0.03) + dragRot * 0.4;
     g.rotation.z = Math.sin(clockT * 0.4 + i) * 0.03;
@@ -1150,7 +1150,7 @@ function frame() {
   sweep.rotation.z = clockT * 0.14;
   sweep.material.opacity = 0.28 + Math.sin(clockT * 0.5) * 0.08;
   sweep2.rotation.z = -clockT * 0.1;
-  lightPool.material.opacity = 0.13 + Math.sin(clockT * 0.35) * 0.02;
+  lightPool.material.opacity = (0.025 + 0.11 * clamp(mainScale, 0, 1)) + Math.sin(clockT * 0.35) * 0.015;
 
   // ── 대기 ───────────────────────────────────────────
   const pos = pGeo.attributes.position.array;
