@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>BINGHA QA</title>
+<style>html,body{margin:0;padding:0;background:#8a97a3;overflow:hidden}
+iframe{border:0;display:block}#box{position:absolute;top:0;left:0}</style>
+</head><body><div id="box"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const w = parseInt(q.get('w') || '1440', 10);
+const h = parseInt(q.get('h') || '900', 10);
+const s = q.get('s') || '0';
+const v = q.get('v') || '1';
+const f = document.createElement('iframe');
+f.width = w; f.height = h;
+f.src = '../index.html?s=' + s + '&v=' + v;
+document.getElementById('box').appendChild(f);
+document.title = 'QA ' + w + 'x' + h + ' s=' + s;
+</script>
+</body></html>
