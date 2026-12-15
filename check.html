@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>BINGHA · layout check</title>
+<style>
+  html,body{margin:0;background:#22282f;color:#dfe4ea;font:11px/1.5 ui-monospace,monospace}
+  .wrap{display:flex;gap:14px;padding:14px;align-items:flex-start}
+  figure{margin:0}
+  figcaption{padding:2px 0 8px;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+  iframe{border:1px solid #4a5666;display:block;background:#fff}
+</style></head><body>
+<div class="wrap">
+  <figure><figcaption>desktop — 1440 × 900</figcaption><iframe id="d" src="./index.html" width="1440" height="900" title="desktop"></iframe></figure>
+  <figure><figcaption>mobile — 390 × 844</figcaption><iframe id="m" src="./index.html" width="390" height="844" title="mobile"></iframe></figure>
+</div>
+<script>
+  var s = +(new URLSearchParams(location.search).get('s') || 0);
+  function jump(){
+    ['d','m'].forEach(function(id){
+      var f = document.getElementById(id);
+      try{
+        var secs = f.contentDocument.querySelectorAll('.scene');
+        if(secs[s]) f.contentWindow.scrollTo(0, secs[s].offsetTop);
+      }catch(e){}
+    });
+  }
+  window.addEventListener('load', function(){ setTimeout(jump, 2200); });
+</script>
+</body></html>
