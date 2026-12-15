@@ -607,7 +607,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 if ('transmissionResolutionScale' in renderer) renderer.transmissionResolutionScale = MOB() ? 0.5 : 0.65;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(new THREE.Color('#9db0c1'), 16, 58);
+scene.fog = new THREE.Fog(new THREE.Color('#9db0c1'), 13, 48);
 
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 220);
 
@@ -779,7 +779,7 @@ world.add(platformGroup);
 
 const platTex = platformTexture(1024);
 const disc = new THREE.Mesh(
-  new THREE.CircleGeometry(8, 180),
+  new THREE.CircleGeometry(11, 180),
   new THREE.MeshStandardMaterial({
     color: new THREE.Color('#a6b4c2'), map: platTex, roughness: 0.62, metalness: 0.02, envMapIntensity: 0.35
   })
@@ -827,8 +827,8 @@ platformGroup.add(sweep2);
 
 // 접지 그림자
 const contactShadow = new THREE.Mesh(
-  new THREE.PlaneGeometry(7.6, 7.6),
-  new THREE.MeshBasicMaterial({ map: radialTexture('rgba(30,46,62,0.5)', 'rgba(30,46,62,0)', 256), transparent: true, opacity: 0.9, depthWrite: false })
+  new THREE.PlaneGeometry(7.2, 7.2),
+  new THREE.MeshBasicMaterial({ map: radialTexture('rgba(26,40,54,0.7)', 'rgba(26,40,54,0)', 256), transparent: true, opacity: 0.95, depthWrite: false })
 );
 contactShadow.rotation.x = -Math.PI / 2;
 contactShadow.position.y = 0.03;
@@ -1141,7 +1141,7 @@ function frame() {
 
   // 접지 그림자 / 플랫폼
   contactShadow.visible = mainGroup.visible;
-  contactShadow.material.opacity = 0.85 * clamp(mainScale, 0, 1);
+  contactShadow.material.opacity = 0.95 * clamp(mainScale, 0, 1);
   sweep.rotation.z = clockT * 0.14;
   sweep.material.opacity = 0.28 + Math.sin(clockT * 0.5) * 0.08;
   sweep2.rotation.z = -clockT * 0.1;
