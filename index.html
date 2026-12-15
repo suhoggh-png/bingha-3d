@@ -395,6 +395,7 @@ function makeBlob(o = {}) {
   const seed = o.seed ?? 0, amp = o.amp ?? 0.16, freq = o.freq ?? 1.5;
   const detail = o.detail ?? 0.05, ridge = o.ridge ?? 0.05;
   const spike = o.spike ?? 0, bulge = o.bulge ?? 0, twist = o.twist ?? 0;
+  const taper = o.taper ?? 0, flare = o.flare ?? 0, lean = o.lean ?? 0;
 
   let g = new THREE.SphereGeometry(r, w, h);
   g = mergeVertices(g, 1e-5);                    // 이음새 없이 매끈한 법선
@@ -417,6 +418,11 @@ function makeBlob(o = {}) {
     }
     // 위로 솟은 얼음 봉우리
     if (spike > 0) d *= 1 + spike * Math.pow(Math.max(0, ny), 9);
+    const t = clamp(ny * 0.5 + 0.5, 0, 1);
+    // 위로 갈수록 좁아지는 빙하 실루엣
+    if (taper > 0) { const s = clamp((t - 0.36) / 0.64, 0, 1); d *= 1 - taper * Math.pow(s * s * (3 - 2 * s), 1.05); }
+    // 바닥으로 퍼진 녹은 자리
+    if (flare > 0) d *= 1 + flare * Math.exp(-Math.pow(t / 0.17, 2));
     // 아래로 퍼진 녹은 자리
     if (bulge > 0) d *= 1 + bulge * Math.exp(-Math.pow((ny + 0.6) / 0.3, 2));
     if (twist > 0) {
@@ -427,6 +433,7 @@ function makeBlob(o = {}) {
     }
     d = Math.max(0.42, d);
     v.copy(n).multiplyScalar(r * d);
+    if (lean) v.x += lean * Math.pow(t, 2.4) * r;
     pos.setXYZ(i, v.x, v.y, v.z);
   }
 
@@ -772,8 +779,8 @@ const platTex = platformTexture(1024);
 const disc = new THREE.Mesh(
   new THREE.CircleGeometry(8, 180),
   new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#e8eff6'), map: platTex, roughness: 0.3, metalness: 0.0,
-    clearcoat: 1.0, clearcoatRoughness: 0.1, envMapIntensity: 1.1,
+    color: new THREE.Color('#b8c5d3'), map: platTex, roughness: 0.42, metalness: 0.0,
+    clearcoat: 0.55, clearcoatRoughness: 0.16, envMapIntensity: 0.75,
     normalMap, normalScale: new THREE.Vector2(0.04, 0.04)
   })
 );
@@ -783,7 +790,7 @@ platformGroup.add(disc);
 // 플랫폼 바깥으로 이어지는 무한 바닥 (안개로 사라짐)
 const ground = new THREE.Mesh(
   new THREE.CircleGeometry(40, 96),
-  new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#b6c3d0'), roughness: 0.9, metalness: 0, envMapIntensity: 0.35 })
+  new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#8e9dad'), roughness: 0.95, metalness: 0, envMapIntensity: 0.25 })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.06;
@@ -794,9 +801,10 @@ const glowTex = radialTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0)', 256)
 // 바닥에 떨어지는 빛 웅덩이
 const lightPool = new THREE.Mesh(
   new THREE.PlaneGeometry(13, 13),
-  new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0.09, blending: THREE.AdditiveBlending, depthWrite: false, color: new THREE.Color('#fff3e2') })
+  new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false, color: new THREE.Color('#fff3e2') })
 );
 lightPool.rotation.x = -Math.PI / 2;
+lightPool.scale.setScalar(0.75);
 lightPool.position.y = 0.012;
 platformGroup.add(lightPool);
 
@@ -835,10 +843,10 @@ const innerGroup = new THREE.Group();     // 안쪽 껍질
 const pebbleGroup = new THREE.Group();    // 떠다니는 조각
 mainGroup.add(shellGroup, innerGroup, pebbleGroup);
 
-const mainGeo = makeBlob({ r: 1.5, w: MOB() ? 128 : 188, h: MOB() ? 92 : 136, seed: 2.7, amp: 0.11, freq: 1.3, detail: 0.012, ridge: 0.018, spike: 0.22, bulge: 0.08, smoothIters: 2 });
-const mainMesh = new THREE.Mesh(mainGeo, iceMaterial({ color: '#e9f3fb', attenuationDistance: 4.2, bump: 0.04 }));
+const mainGeo = makeBlob({ r: 1.42, w: MOB() ? 128 : 188, h: MOB() ? 92 : 136, seed: 2.7, amp: 0.12, freq: 1.28, detail: 0.011, ridge: 0.02, taper: 0.55, flare: 0.16, lean: 0.1, smoothIters: 2 });
+const mainMesh = new THREE.Mesh(mainGeo, iceMaterial({ color: '#e9f3fb', attenuationDistance: 4.2, bump: 0.03 }));
 const bb = mainGeo.boundingBox;
-const MYSCALE = 1.06;
+const MYSCALE = 1.24;
 mainMesh.position.y = -bb.min.y * MYSCALE - 0.14;
 mainMesh.scale.set(1, MYSCALE, 1);
 shellGroup.add(mainMesh);
@@ -1136,7 +1144,7 @@ function frame() {
   sweep.rotation.z = clockT * 0.14;
   sweep.material.opacity = 0.28 + Math.sin(clockT * 0.5) * 0.08;
   sweep2.rotation.z = -clockT * 0.1;
-  lightPool.material.opacity = 0.075 + Math.sin(clockT * 0.35) * 0.02;
+  lightPool.material.opacity = 0.05 + Math.sin(clockT * 0.35) * 0.015;
 
   // ── 대기 ───────────────────────────────────────────
   const pos = pGeo.attributes.position.array;
